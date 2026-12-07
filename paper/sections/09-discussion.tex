@@ -2,8 +2,7 @@
 \subsection{Which pilot claims are supported}
 In our VM, we could sign in, see the allowed login count on the dashboard, and submit an ordinary search. We also saw the dashboard reject a request without a session and the login form reject a request without a CSRF token. Those checks tell us how the application behaved in those specific cases. With only eight samples in each class, the detector run gives us a starting point for evaluating the rules.
 
-The evaluation design has a clean way to distinguish a detector error from a security failure. An input that receives no detector flag is a false negative if the evaluation label is positive, even if some other mechanism prevents harmful behavior. Conversely, a detector flag does not by itself prove the core application would have been unsafe. This matters for reporting defense in depth. The final analysis should state whether the observed action was a classifier result, a policy decision, or an application state change.
-
+We calculated the pilot classification metrics from detector flags and reported the HTTP outcomes of the application checks separately. In the rebuild comparison, both WebShield and CRS flagged the legitimate credit-union search, but WebShield issued the HTTP 403. CRS was in detection-only mode and logged its match. This distinction let us attribute the block even when the request passed through both systems.
 \subsection{Validity and reproducibility}
 Internal validity depends on attributing each observed result to the intended control. When multiple guards apply, a single HTTP status rarely identifies the decision point. The evidence folder retains the case CSV, audit export, and configuration captures for the recorded runs. Keeping these records follows the verification and artifact-integrity practices discussed in the NIST Secure Software Development Framework \cite{nist}.
 
