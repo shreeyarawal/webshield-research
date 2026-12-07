@@ -1,0 +1,23 @@
+\section{Pilot Methods}
+\subsection{Environment and evidence collection}
+The screenshots record use of a Kali Linux guest on November 25, 2026 local time. The test runner shows Python 3.14.10, pytest 9.2.0, and pluggy 1.7.0. HTTP responses identify Werkzeug 3.1.9 and Python 3.14.10. A separate environment screenshot shows Python 3.13.11 earlier in the setup. The test runner and HTTP headers are the more directly associated evidence for the executed tests and serving process. The local checkout screenshot identifies commit \texttt{d89a669}; the screenshots do not bind each result file to a remote revision. The recorded paths are shown in Appendix~\ref{sec:repro}.
+
+The pilot evidence spans terminal captures, browser screenshots, and saved graph previews. Reported metric values were transcribed from the evaluation output and checked against the four reported confusion counts. Our terminal screenshot lists the CSV from the original run. The screenshots show the totals, so we can check the reported percentages but cannot tell which row was the false positive.
+
+\subsection{Detector unit tests and labeled samples}
+Seven tests in the detector suite passed. Their names cover ordinary input, usernames, SQL-related detection, a case variation, cross-site scripting, a JavaScript signature, and empty input. These are regression tests with one expected behavior for each named case. In particular, the case test shows that the tested variation passed its assertion. It gives no information about the fraction of differently capitalized requests that would be recognized in an external corpus. The distinction is important because a unit test can be designed to exercise a known branch and still leave coverage of broader input families unknown.
+
+The classification experiment used eight positive labels and eight negative labels. The positive label represents an input designated malicious by the pilot dataset. A positive detector output means that the detector flagged the input. The negative label represents an input designated legitimate. Successful handling of an application request was not part of the aggregate classifier metric. The OWASP Web Security Testing Guide provides a broader structure for systematic tests of authentication, session management, and input validation \cite{wstg}.
+
+\subsection{Application behavior checks}
+The local browser and manual HTTP evidence show a normal search response, a signed-in dashboard, a denied unauthenticated dashboard request, and a rejected login submission with no CSRF token. The rate test shows a separate application control. Its terminal output reports one passed test with 120 accepted requests and one blocked request. This count describes the observed test sequence. The time window, identity used for counting, and behavior under concurrent clients would be needed to generalize the threshold.
+
+The HTTP header capture shows \texttt{X-Content-Type-Options} set to \texttt{nosniff}, \texttt{X-Frame-Options} set to \texttt{DENY}, and Content Security Policy directives for same-origin default sources, no object sources, and no frame ancestors. These headers are relevant to the way compatible browsers handle content types, framing, and resource loads. An automated test for header coverage would issue normal and error requests to each route and record the policy returned in each response. An independent browser test could then verify the policy's effects using controlled fixtures.
+
+\subsection{Measures}
+The pilot's denominator for recall was eight malicious inputs. The denominator for false-positive rate was eight legitimate inputs. The denominator for precision was nine detector flags. These denominators reflect different questions and should remain visible when quoting percentages. With \(P=TP+FN\) and \(N=TN+FP\), the measures are
+\begin{align}
+\mathrm{accuracy}&=(TP+TN)/(P+N),& \mathrm{precision}&=TP/(TP+FP),\\
+\mathrm{recall}&=TP/P,&\mathrm{FPR}&=FP/N.
+\end{align}
+The pilot mean was measured for detector processing. End-to-end latency would also include application routing, request parsing, response handling and potentially access checking, logging, and transfer. These operations were not reported in the pilot mean.

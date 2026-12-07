@@ -1,0 +1,14 @@
+\section{Discussion}
+\subsection{Which pilot claims are supported}
+In our VM, we could sign in, see the allowed login count on the dashboard, and submit an ordinary search. We also saw the dashboard reject a request without a session and the login form reject a request without a CSRF token. Those checks tell us how the application behaved in those specific cases. With only eight samples in each class, the detector run gives us a starting point for evaluating the rules.
+
+The evaluation design has a clean way to distinguish a detector error from a security failure. An input that receives no detector flag is a false negative if the evaluation label is positive, even if some other mechanism prevents harmful behavior. Conversely, a detector flag does not by itself prove the core application would have been unsafe. This matters for reporting defense in depth. The final analysis should state whether the observed action was a classifier result, a policy decision, or an application state change.
+
+\subsection{Validity and reproducibility}
+Internal validity depends on attributing each observed result to the intended control. When multiple guards apply, a single HTTP status rarely identifies the decision point. The evidence folder retains the case CSV, audit export, and configuration captures for the recorded runs. Keeping these records follows the verification and artifact-integrity practices discussed in the NIST Secure Software Development Framework \cite{nist}.
+
+Construct validity depends on matching the measurement to the question. A suspicious-input label measures how the detector identifies a class of input by a stated rule. Confirming enforcement requires an HTTP response together with evidence of the expected state. Confirming performance requires precise timing boundaries. The three measurements may be evaluated together, provided their labels and units stay explicit.
+
+External validity is limited by the pilot's single local VM, small sample, balanced class proportions, and lack of documented held-out families. Production traffic has varied routes, clients, workloads, and distributions of ordinary text. The 1,000-query comparison used synthetic phrases drawn from shared templates, so its counts describe that batch. It gives no estimate for other routes or production traffic.
+
+Statistical validity is also constrained by the size of the observed classes. The synthetic cases share wording, and the timing batches all repeat one input. We report their counts and spread as descriptive measurements.

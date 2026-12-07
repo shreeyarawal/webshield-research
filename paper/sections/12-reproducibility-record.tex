@@ -1,0 +1,61 @@
+\section{Reproducibility Record}\label{sec:repro}
+The terminal captures document the following pilot commands, run from the project directory with its Python environment activated. The commands summarize the recorded run and require the original checkout and its dependencies.
+\begin{verbatim}
+python src/database.py
+pytest tests/test_detector.py -v
+pytest tests/test_rate_limit.py -v -s
+python src/evaluate.py | tee results/metrics.txt
+python src/graphs.py
+\end{verbatim}
+The results directory contains a case-level CSV (\path{detection_results.csv}) and a metrics summary (\path{metrics.txt}). The graph files are \path{detection_graph.png} and \path{latency_graph.png}. The available checkout identifier is the abbreviated local commit \texttt{d89a669}.
+
+\subsection{Rebuild run}
+The recorded follow-up used Python 3.14.7, Flask 3.1.3 and Werkzeug 3.1.9. From the extracted rebuild directory with its Python environment enabled, the team ran the following commands:
+\begin{verbatim}
+python -m unittest discover -s tests -v
+python -m flask --app app:create_app run --host 127.0.0.1
+\end{verbatim}
+The classifier benchmark used \texttt{timeit.repeat} on the search string \emph{network security notes}, with \texttt{repeat=31} and \texttt{number=1000}. The first batch was discarded. For each retained batch, elapsed seconds were multiplied by 1{,}000 to obtain the batch-average microseconds per call. The quartiles were computed with Python's \texttt{statistics.quantiles} using its default method. The separate benign-input run saved per-query decisions in \path{webshield-benign-results.csv}.
+
+The distributed rebuild ZIP has the following SHA-256 digest.
+\begin{verbatim}
+03ddfae215ec6a5757b88a0d7e816f61f2a54081b043007a133d7056c1e02768
+\end{verbatim}
+
+\subsection{HTTP review configuration}
+We sent ordinary HTTP requests inside Kali using the following local services. The firewall was configured to audit all comparison requests in \texttt{DetectionOnly} mode. Apache forwarded the requests to the baseline application. We compared response codes with audit rule IDs when attributing alerts or blocks.
+
+\begin{table}[!htbp]
+\caption{Local services used in the follow-up.}
+\centering
+\begin{tabularx}{\linewidth}{@{}lrlX@{}}
+\toprule
+Service & Port & Version & Role\\
+\midrule
+WebShield baseline & 5000 & Flask 3.1.3 & Direct HTTP checks and proxy backend\\
+Search-policy variant & 5001 & Flask 3.1.3 & Retest of the legitimate credit-union search\\
+ZAP & 8080 & 2.17.1 & Passive inspection of one search in Safe Mode\\
+Apache with CRS & 8081 & CRS 3.3.9 & Audit logging in DetectionOnly mode\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.88\linewidth,trim=205bp 661bp 105bp 216bp,clip]{figures/kali-setup-ports.png}\\[4pt]
+\includegraphics[width=.88\linewidth,trim=206bp 118bp 110bp 116bp,clip]{figures/kali-crs-settings.png}
+\caption{Kali setup for the paired run. The first capture shows the Apache syntax check and both listening ports. The second shows the installed versions and DetectionOnly setting.}
+\end{figure}
+\FloatBarrier
+
+\subsection{Supporting files}
+The \path{evidence/} directory in the source archive contains these records.
+\begin{itemize}
+\item \path{webshield-kali-results.txt} records the six Kali checks, direct HTTP status codes, and repeated detector timing.
+\item \path{webshield-benign-results.csv} lists the decisions for the 30 Kali inputs.
+\item \path{WebShield_Item8_Legitimate_Results.csv} lists the decisions for the 60 workspace inputs.
+\item The \path{targeted-false-positive/} directory preserves the input, baseline response, captured rule ID, and revised browser result.
+\item \path{zap-passive-history.webp} shows the proxied search. The alerts are in \path{zap-passive-alerts.webp}.
+\item \path{webshield-crs-comparison.csv} transcribes the client status codes and CRS matches from the paired Kali run.
+\item The 1,000-pair results CSV, ModSecurity audit export, and four Kali screenshots are in the evidence directory.
+\end{itemize}

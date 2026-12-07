@@ -1,0 +1,7 @@
+\section{Conclusion}
+In the original 16-input pilot, WebShield made 15 correct detector decisions. In the rebuild, six basic checks passed and the detector cleared both legitimate-search batches. A separate credit-union search exposed an overly broad SQL keyword rule. In Kali the baseline returned HTTP 403 and the revised build displayed the search. The regression test verified that the revised build still recorded the rule match for review.
+
+The comparison with CRS showed how the two layers report different details. CRS flagged a numeric host and reported an anomaly score for the credit-union query. WebShield recorded its application decision in the dashboard. The single-input benchmark measured a median of 0.312 microseconds per call, with an interquartile range of 0.019 microseconds. The evidence supports these observations in the local lab. A larger held-out dataset containing both classes and active evaluation records are still needed to measure recall and compare malicious-case outcomes.
+
+\paragraph{AI use statement.}
+We used ChatGPT to find research sources, help with LaTeX and Python code, and prepare sample searches and summarize test data.

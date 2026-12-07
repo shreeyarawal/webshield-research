@@ -1,0 +1,8 @@
+\section{Introduction}
+We built WebShield around three features we could test in our Kali VM: a search field, a login form, and a dashboard. The search accepts text from the user. The login establishes a session, and the dashboard uses that session to decide whether the user can see the security event counts. These features gave us a way to check what happened when the application received ordinary input or a request without the required session or token. The OWASP Top Ten lists risks such as unsafe input handling and access to restricted pages \cite{owasp}.
+
+We used Flask for the application, SQLite for storage, and a detector that checks input against signatures. In the pilot, we tested detector predictions separately from HTTP responses. For example, the dashboard returned HTTP 401 when we requested it without a session. We recorded that response as evidence for the authentication check. In the detector evaluation, one ordinary input was flagged. That result raised a different question about how the signature matched the text.
+
+We wanted to see which inputs WebShield flagged, when it blocked a request, and how long its detector took. We also compared the application's decisions with the alerts recorded by a separate firewall.
+
+We first report the November 25 pilot. Then we explain what we found when we tested the rebuild in Kali and checked additional legitimate searches in a separate workspace. The two builds have separate results.

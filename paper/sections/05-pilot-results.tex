@@ -1,0 +1,69 @@
+\section{Pilot Results}
+\subsection{Classification}
+\begin{table}
+\caption{Confusion matrix for the 16 detector inputs.}\label{tab:confusion}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Reference label & Detector flag & No detector flag & Total\\
+\midrule
+Malicious & 8 & 0 & 8\\
+Legitimate & 1 & 7 & 8\\
+\midrule
+Total & 9 & 7 & 16\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:confusion} contains the four reported counts. The detector correctly labeled 15 inputs. The only disagreement in this run was a legitimate input that triggered a detector flag. A change in the classification of one malicious input would move measured recall by 12.5 percentage points. A change in the classification of one legitimate input would change false-positive rate by the same increment. Reporting percentages without counts could obscure how strongly a single result affects the estimates.
+
+\begin{table}
+\caption{Pilot proportions and illustrative 95\% Wilson intervals.}\label{tab:intervals}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Fraction & Estimate & Interval\\
+\midrule
+Accuracy & $15/16$ & 93.75\% & 71.7--98.9\%\\
+Precision & $8/9$ & 88.89\% & 56.5--98.0\%\\
+Recall & $8/8$ & 100.00\% & 67.6--100.0\%\\
+False-positive rate & $1/8$ & 12.50\% & 2.2--47.1\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:intervals} applies Wilson's binomial score interval to the observed fractions \cite{wilson}. For example, the lower endpoint for eight successes in eight trials is \(8/(8+1.96^2)\), about 0.676. Under independent random sampling it would illustrate the uncertainty attached to a perfect result on only eight observations. Independence from the development cases and representativeness of the pilot data are unknown. These intervals convey sample-size sensitivity and should not be interpreted as population-level guarantees. Zero observed errors leaves considerable uncertainty when the event denominator is small \cite{hanley}.
+
+For a sensitivity calculation, suppose a hypothetical stream contained 100 malicious requests and 9,900 legitimate requests. Applying the pilot's 100\% recall and 12.5\% false-positive rate to that hypothetical stream yields about 100 true alerts and 1,238 false alerts. Only about 7.5\% of alerts would be true. The calculation is illustrative and describes no measured deployment. Its purpose is to show why the measured false-positive rate and expected prevalence belong alongside recall. Operator workload follows the number of alerts, while user friction follows the number of legitimate operations interrupted.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.72\linewidth]{figures/pilot-classification.pdf}
+\caption{Outcome counts reported in the original 16-input pilot.}
+\label{fig:pilot-counts}
+\end{figure}
+Figure~\ref{fig:pilot-counts} shows the distribution of the four outcomes.
+
+\subsection{Observed request handling}
+\begin{table}
+\caption{Request and control outcomes in the pilot.}\label{tab:requests}
+\begin{tabularx}{\textwidth}{@{}p{.36\textwidth}XX@{}}
+\toprule
+Check & Observation & Evidence of control\\
+\midrule
+Ordinary search & Expected query text in response & Basic legitimate search behavior\\
+Dashboard with session & Local user and allowed login count displayed & Authenticated dashboard can be reached\\
+Dashboard without session & HTTP 401 & Unauthenticated case rejected\\
+Login without CSRF token & HTTP 400, missing-token response & Missing token caused rejection\\
+Rate-limit sequence & 120 accepted, 1 blocked & Limiter exercised in one test\\
+Header capture & Content security, framing, and MIME directives & Header emission on observed response\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:requests} separates each application observation from the classifier result. For example, the missing-token response identifies a control reason visible to the client. Its rejection does not enter the confusion matrix. The signed-in screenshot shows a dashboard event produced after one allowed login. Evidence for logging every detector decision would require matching a wider set of requests to records across the two decision classes.
+
+
+\subsection{Detector timing}
+The evaluation output reported a mean of approximately 0.0392\,ms, or 39.2 microseconds, for detector processing. The graph shows an initial measurement above the remaining plotted points. The cause was not measured. Candidate explanations include one-time process work, operating system scheduling, or input-dependent processing. The graph alone cannot distinguish those mechanisms. A line plot ordered by sample confounds sample identity with its position when each sample is measured only once or the same order is used without repetitions. The pilot timing record gives neither a robust estimate of variation nor a median after warm-up.
+
+The reported mean tells us how long the detector took per sample on average in that run. To see how much delay users would experience, we would time the full HTTP exchange as well. Routing, response generation, and event writes can contribute to that measurement. Measuring requests per second would require another experiment with a fixed number of concurrent clients and a stated measurement period.

@@ -1,0 +1,31 @@
+\section{Prototype and Threat Model}
+\subsection{Observed components}
+The prototype runs in a Kali Linux guest under Oracle VirtualBox. The application was reached through loopback at port 5000. A local client can open the home page, submit a search, and use the login flow. The authenticated dashboard shows a session-associated username and counts grouped by event and decision. The observed login produced an allowed event. The SQLite schema shows tables for users and events. The user table includes a unique username and a field named \texttt{password\_hash}. The event table includes a timestamp, category, and decision. The schema establishes how these fields are represented. A password storage assessment would require observing the hashing implementation and reviewing its settings against current password-storage guidance \cite{password}.
+
+The observed project tree separates application code, detector tests, a rate-limit test, a metrics script, and a graphing script. This makes possible three levels of measurement. The first calls the detector as a classification component. The second observes the behavior of application endpoints. The third covers the behavior of a separately configured comparison system. The pilot includes the first two levels. Keeping the boundaries explicit helps explain which tests exercise the Flask request pipeline and which exercise Python functions without network activity.
+
+\begin{table}
+\caption{Evidence boundaries for pilot components.}\label{tab:scope}
+\begin{tabularx}{\textwidth}{@{}p{.23\textwidth}XX@{}}
+\toprule
+Component & Observed artifact & Scope of evidence\\
+\midrule
+SQLite storage & Table definitions for users and events & Declared columns and constraints\\
+Authentication & Signed-in dashboard and HTTP 401 without a session & Observed signed-in and unauthenticated cases\\
+CSRF check & Login response states that a token is missing & Rejection of the recorded missing-token request\\
+Detector & Unit test and evaluation output & Tested inputs and aggregate classifications\\
+Rate limiting & Test reports 120 accepts and one block & One recorded request sequence\\
+Browser policy & Response header capture & Directives delivered on captured responses\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Assets and assumptions}
+The assets are the user accounts, the authentication state represented by a session, the dashboard's event summaries, and the continuity of ordinary use. The model assumes that the experimenter controls the guest and can reset the test database. The client can send data to local endpoints and may have either an authenticated or an unauthenticated session. The submitter of ordinary input can accidentally provide text resembling a signature. This case matters as much to usability as deliberate suspicious input matters to security.
+
+The evaluated trust boundary is between a local HTTP client and the application. The Python process and the lab's test database are trusted components in this model. An application server deployed behind a reverse proxy would have additional inputs such as forwarded client identity and traffic transformed by upstream components. The observed client used local HTTP. Exposure to the public internet, TLS termination, distributed abuse, and compromised hosts are outside the measured conditions.
+
+\subsection{Interpreting application outcomes}
+A request resulting in HTTP 400 can indicate bad input or rejection by a request guard. A response with HTTP 401 indicates an authentication boundary for that observed route. The status code becomes substantially more informative when linked to a message, security event, and expected state change. This is particularly important for sign-in because an HTTP response can include a redirect that is only meaningful in light of its destination and session state.
+
+A detector match is a property of a particular observed representation of the input. An application block is the terminal decision for the request. Successful execution of an intended operation is established with application evidence such as a known output, event, or state transition. These distinctions motivate separate columns for detector outcome and request disposition in the evaluation plan.
