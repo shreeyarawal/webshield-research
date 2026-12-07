@@ -1,0 +1,4 @@
+case_id,label,query,host,direct_webshield_http,crs_proxy_http,crs_engine_mode,crs_match_rule,crs_match_field,inbound_anomaly_score,crs_blocked
+C01,legitimate,network security notes,127.0.0.1,200,200,DetectionOnly,920350,REQUEST_HEADERS:Host,,no
+C02,legitimate,network security notes,localhost,200,200,DetectionOnly,,,,no
+C03,legitimate,credit union select savings account,localhost,403,403,DetectionOnly,942190,ARGS:q,5,no

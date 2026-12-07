@@ -1,0 +1,22 @@
+Python 3.14.7
+test_dashboard_requires_login (test_app.AppTests.test_dashboard_requires_login) ... ok
+test_home_headers (test_app.AppTests.test_home_headers) ... ok
+test_login_and_logout (test_app.AppTests.test_login_and_logout) ... ok
+test_login_requires_csrf (test_app.AppTests.test_login_requires_csrf) ... ok
+test_rate_limit_records_block (test_app.AppTests.test_rate_limit_records_block) ... /usr/lib/python3.14/ast.py:268: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f87d1f957b0>
+  def iter_fields(node):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_search_escapes_text (test_app.AppTests.test_search_escapes_text) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.679s
+
+OK
+GET /: HTTP 200
+GET /search?q=network+security+notes: HTTP 200
+GET /dashboard: HTTP 401
+Timing: 30 batches of 1,000 calls, first batch excluded
+Median: 0.312 microseconds per call
+Middle 50%: 0.305 to 0.324 microseconds per call
+Interquartile range: 0.019 microseconds per call
