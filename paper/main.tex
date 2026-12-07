@@ -1,0 +1,45 @@
+\documentclass{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,amsmath}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+\title{WebShield: A Pilot Evaluation of Application-Level Web Security Controls}
+\author{Shreeya Rawal\inst{1} \and Aman Dhrungching\inst{1}
+\and Bibek Basnet\inst{1} \and Jangbu Sherpa\inst{1}
+\and Devharsh Trivedi\inst{2}}
+\institute{LaGuardia Community College, CUNY\\
+\email{SHREEYA.RAWAL70@stu-mail.lagcc.cuny.edu}\\
+\email{Aman.dhrungching09@stu-mail.lagcc.cuny.edu}\\
+\email{BIBEK.BASNET43@stu-mail.lagcc.cuny.edu}\\
+\email{JANGBU.SHERPA00@stu-mail.lagcc.cuny.edu}
+\and Department of Mathematics, Engineering and Computer Science,\\
+LaGuardia Community College, CUNY\\
+\email{devharsh.trivedi86@lagcc.cuny.edu}}
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+\begin{abstract}
+WebShield checks search inputs and records security decisions in a Flask and SQLite application. We report an initial pilot and a separate rebuild tested in Kali Linux. The pilot correctly classified 15 of 16 inputs. In the rebuild, all six basic checks passed, and the detector cleared two synthetic batches of 30 and 60 legitimate searches. A separate legitimate search deliberately chosen after rule inspection triggered the SQL keyword rule and received HTTP 403. A revised build displayed the same search and recorded the match for review. Across 30 timed batches after warm-up, the median detector time for one ordinary query was 0.312 microseconds per call, and the interquartile range was 0.019 microseconds. ZAP passively reported two response findings. ModSecurity flagged the targeted query in detection-only mode. In a separate Kali run, all 1,000 legitimate search pairs returned HTTP 200 on both paths. The follow-up documents a false-positive mechanism and differences in inspection scope. It does not estimate malicious-input recall for the rebuild.
+\keywords{Web application security \and Signature detection \and False positives \and Experimental evaluation}
+\end{abstract}
+
+\input{sections/01-introduction}
+\input{sections/02-related-work}
+\input{sections/03-prototype-and-threat-model}
+\input{sections/04-pilot-methods}
+\input{sections/05-pilot-results}
+\input{sections/06-follow-up-on-the-rebuilt-prototype}
+\input{sections/08-interpreting-comparative-outcomes}
+\input{sections/09-discussion}
+\input{sections/10-ethical-considerations}
+\input{sections/11-conclusion}
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\input{sections/12-reproducibility-record}
+\end{document}
