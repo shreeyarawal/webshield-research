@@ -1,0 +1,1 @@
+Targeted legitimate search on the rebuilt WebShield: credit union select savings account. The search returned HTTP 403 and the authenticated dashboard recorded one detector block by sql-union-select. This test is separate from the 30-query legitimate-search batch and the original November pilot.

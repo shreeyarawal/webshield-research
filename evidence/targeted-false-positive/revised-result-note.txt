@@ -1,0 +1,1 @@
+Kali Firefox on port 5001 displayed the same legitimate search blocked by the baseline. The screenshot shows the page content. HTTP 200 and review logging were verified separately using the Flask test client.
